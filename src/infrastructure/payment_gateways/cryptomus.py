@@ -94,15 +94,16 @@ class CryptomusGateway(BasePaymentGateway):
         match status:
             case "paid" | "paid_over":
                 transaction_status = TransactionStatus.COMPLETED
-            case "cancel":
+            case "cancel" | "fail" | "system_fail" | "wrong_amount":
                 transaction_status = TransactionStatus.CANCELED
-            case "confirm_check":
-                logger.debug(
-                    f"Received confirm_check webhook for {self.__class__.__name__}, skipping"
+            case _:
+                # Intermediate states (check, confirm_check, process, locked, refunds...):
+                # a final webhook follows, so there is nothing to change yet.
+                logger.info(
+                    f"{self.__class__.__name__} webhook for '{payment_id_str}' "
+                    f"with status '{status}', skipping"
                 )
                 return None
-            case _:
-                raise ValueError(f"Unsupported status: {status}")
 
         return payment_id, transaction_status
 
@@ -147,11 +148,24 @@ class CryptomusGateway(BasePaymentGateway):
         if not sign:
             raise ValueError("Missing signature")
 
-        json_data = json.dumps(data, separators=(",", ":"))
-        hash_value = self._generate_signature(json_data)
-
-        if not compare_digest(hash_value, sign):
+        if not any(
+            compare_digest(self._generate_signature(body), sign)
+            for body in self._signed_bodies(data)
+        ):
             logger.warning("Invalid signature")
             return False
 
         return True
+
+    @staticmethod
+    def _signed_bodies(data: dict) -> list[str]:
+        # The gateway signs PHP json_encode(..., JSON_UNESCAPED_UNICODE): compact, unicode as
+        # is, "/" escaped as "\/". Plain variants are kept for payloads without such characters.
+        compact = json.dumps(data, separators=(",", ":"), ensure_ascii=False)
+        ascii_compact = json.dumps(data, separators=(",", ":"))
+        return [
+            compact.replace("/", "\\/"),
+            compact,
+            ascii_compact.replace("/", "\\/"),
+            ascii_compact,
+        ]
