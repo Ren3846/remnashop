@@ -116,10 +116,10 @@ TELEGRAM_AUTH_MAX_AGE_SECONDS: Final[int] = 600  # 10 minutes
 PUBLIC_LANDING_PLANS_CACHE_TTL_SECONDS: Final[int] = 21600
 EMAIL_VERIFICATION_CODE_LENGTH: Final[int] = 6
 EMAIL_VERIFICATION_RESEND_COOLDOWN_SECONDS: Final[int] = 60
-EMAIL_VERIFICATION_SUBJECT: Final[str] = "Your verification code"
+EMAIL_VERIFICATION_SUBJECT: Final[str] = "Код подтверждения ViVPN"
 EMAIL_VERIFICATION_BODY_TEMPLATE: Final[str] = (
-    "Your verification code is: {code}\n\n"
-    "It is valid for {minutes} minutes. If you did not request this, ignore this email."
+    "Ваш код подтверждения: {code}\n\n"
+    "Код действует {minutes} мин. Если вы не запрашивали код, просто проигнорируйте это письмо."
 )
 WEB_PASSWORD_LEN: Final[int] = 8
 WEB_PASSWORD_ALPHABET: Final[str] = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
