@@ -177,7 +177,10 @@ class LavaGateway(BasePaymentGateway):
         # parentContractId is set on recurring charges; logged to trace renewals.
         logger.info(
             f"Lava.top webhook: event='{event_type}', contract='{contract_id}', "
-            f"parent='{webhook_data.get('parentContractId')}'"
+            f"parent='{webhook_data.get('parentContractId')}', "
+            f"status='{webhook_data.get('status')}', "
+            f"amount='{webhook_data.get('amount')} {webhook_data.get('currency')}', "
+            f"error={webhook_data.get('errorMessage')!r}"
         )
 
         # Set only for a recurring charge: the id of the first contract of that subscription.
