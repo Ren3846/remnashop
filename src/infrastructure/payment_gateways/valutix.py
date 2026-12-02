@@ -39,7 +39,9 @@ class ValutixGateway(BasePaymentGateway):
             headers={"X-Api-Token": self.data.settings.api_key.get_secret_value()},  # type: ignore[union-attr]
         )
 
-    async def handle_create_payment(self, amount: Decimal, details: str) -> PaymentResultDto:
+    async def handle_create_payment(
+        self, amount: Decimal, details: str, email: str | None = None
+    ) -> PaymentResultDto:
         payload = {
             "amount": str(amount),
             "externalId": str(uuid.uuid4()),
