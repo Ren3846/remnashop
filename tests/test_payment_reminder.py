@@ -159,9 +159,23 @@ async def test_paid_with_another_invoice_is_not_reminded() -> None:
     assert await service.remind_due(now=10**9) == 0
 
 
+async def test_double_tap_paid_through_the_earlier_invoice_is_not_reminded() -> None:
+    # Issued half a second before the reminded invoice, paid two minutes later.
+    earlier_paid = SimpleNamespace(
+        status=TransactionStatus.COMPLETED,
+        created_at=CREATED - timedelta(seconds=0.5),
+        updated_at=CREATED + timedelta(minutes=2),
+    )
+    service = make(other=[earlier_paid])
+    await remembered(service)
+    assert await service.remind_due(now=10**9) == 0
+
+
 async def test_an_old_purchase_does_not_silence_the_reminder() -> None:
     earlier = SimpleNamespace(
-        status=TransactionStatus.COMPLETED, created_at=CREATED - timedelta(days=40)
+        status=TransactionStatus.COMPLETED,
+        created_at=CREATED - timedelta(days=40),
+        updated_at=CREATED - timedelta(days=40),
     )
     service = make(other=[earlier])
     await remembered(service)

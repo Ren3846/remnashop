@@ -145,12 +145,15 @@ class PaymentReminderService:
             return False
 
         # Paid through another invoice in the meantime: nothing to remind about.
+        # Compare the moment it was paid, not issued: a double tap issues two invoices,
+        # and the one paid may be the earlier of the two.
         for other in await self.transaction_dao.get_by_user(user.id):
             if other.status != TransactionStatus.COMPLETED:
                 continue
-            if not transaction.created_at or not other.created_at:
+            paid_at = getattr(other, "updated_at", None) or other.created_at
+            if not transaction.created_at or not paid_at:
                 return False
-            if other.created_at >= transaction.created_at:
+            if paid_at >= transaction.created_at:
                 return False
 
         if not await self.redis.set(
