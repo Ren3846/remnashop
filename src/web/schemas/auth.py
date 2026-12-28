@@ -3,14 +3,14 @@ from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from src.core.constants import EMAIL_VERIFICATION_CODE_LENGTH
+from src.core.constants import EMAIL_REGEX, EMAIL_VERIFICATION_CODE_LENGTH
 from src.core.enums import AuthType
 
 
 class RegisterRequest(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
-    email: str = Field(max_length=255, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    email: str = Field(max_length=255, pattern=EMAIL_REGEX.pattern)
     password: str = Field(min_length=8, max_length=256)
     name: Optional[str] = Field(default=None, min_length=1, max_length=128)
     referral_code: Optional[str] = Field(default=None, min_length=3, max_length=64)
@@ -73,7 +73,7 @@ class ChangePasswordResponse(BaseModel):
 class ChangeEmailRequest(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
-    email: str = Field(max_length=255, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    email: str = Field(max_length=255, pattern=EMAIL_REGEX.pattern)
 
     @field_validator("email")
     @classmethod
@@ -92,7 +92,7 @@ class RequestEmailVerificationCodeRequest(BaseModel):
     email: Optional[str] = Field(
         default=None,
         max_length=255,
-        pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$",
+        pattern=EMAIL_REGEX.pattern,
     )
 
     @field_validator("email")

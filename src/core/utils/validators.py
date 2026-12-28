@@ -1,19 +1,17 @@
-import re
 from typing import Optional
 
 from src.core.constants import (
     DOMAIN_REGEX,
+    EMAIL_REGEX,
     INVITE_LINK_PATTERN,
     TAG_REGEX,
     URL_PATTERN,
     USERNAME_PATTERN,
 )
 
-_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-
 
 def is_valid_email(value: str) -> bool:
-    return bool(_EMAIL_RE.match(value))
+    return bool(EMAIL_REGEX.fullmatch(value))
 
 
 def is_valid_url(text: str) -> bool:

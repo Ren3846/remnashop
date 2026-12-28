@@ -24,6 +24,11 @@ DEFAULT_DURATION_PRICES: Final[dict[Currency, Decimal]] = {
 }
 
 DOMAIN_REGEX: Pattern[str] = re.compile(r"^(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$")
+# Mirrors what the Remnawave panel accepts: a looser check lets in addresses (say, with a
+# trailing comma) that the panel later rejects with HTTP 400, leaving the user without a trial.
+EMAIL_REGEX: Pattern[str] = re.compile(
+    r"^[A-Za-z0-9_'+-]+(?:\.[A-Za-z0-9_'+-]+)*@(?:[A-Za-z0-9][A-Za-z0-9-]*\.)+[A-Za-z]{2,}$"
+)
 TAG_REGEX: Pattern[str] = re.compile(r"^[A-Z0-9_]{1,16}$")
 URL_PATTERN: Pattern[str] = re.compile(r"^https://\S+$")
 USERNAME_PATTERN: Pattern[str] = re.compile(r"^@[a-zA-Z0-9_]{5,32}$")

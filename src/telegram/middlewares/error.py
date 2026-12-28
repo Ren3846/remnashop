@@ -22,6 +22,7 @@ from src.core.config import AppConfig
 from src.core.constants import CONFIG_KEY, CONTAINER_KEY
 from src.core.enums import Command, MiddlewareEventType
 from src.core.exceptions import MenuRenderError, PermissionDeniedError
+from src.core.utils.converters import user_name_clean
 from src.telegram.keyboards import get_contact_support_keyboard
 
 from .base import EventTypedMiddleware
@@ -122,7 +123,9 @@ class ErrorMiddleware(EventTypedMiddleware):
             #
             telegram_id=aiogram_user.id if aiogram_user else None,
             username=aiogram_user.username if aiogram_user else None,
-            name=aiogram_user.full_name if aiogram_user else None,
+            name=(
+                user_name_clean(aiogram_user.full_name, aiogram_user.id) if aiogram_user else None
+            ),
             #
             exception=event.exception,
         )
